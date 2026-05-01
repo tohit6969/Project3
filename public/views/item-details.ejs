@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= item ? sanitize(item.title) : 'Item Details' %> - Lost & Found</title>
+    <link rel="stylesheet" href="/css/styles.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <%- include('partials/navbar') %>
+    <div class="container">
+        <% if (!item) { %>
+            <div class="alert alert-danger">Item not found</div>
+        <% } else { %>
+            <h1><%= sanitize(item.title) %></h1>
+            <div class="card">
+                <p><strong>Type:</strong> <%= item.type || 'N/A' %></p>
+                <p><strong>Description:</strong> <%= sanitize(item.description) %></p>
+                <p><strong>Location:</strong> <%= sanitize(item.location) %></p>
+                <p><strong>Date:</strong> <%= item.date ? item.date.toDateString() : 'N/A' %></p>
+                <p><strong>Category:</strong> <%= item.category || 'N/A' %></p>
+                <p><strong>Reported by:</strong> <%= item.user && item.user.fullname ? sanitize(item.user.fullname) : 'Unknown' %></p>
+                <% if (item.images && item.images.length > 0) { %>
+                    <% item.images.forEach(image => { %>
+                        <img src="<%= image %>" alt="<%= sanitize(item.title) %>" class="img-fluid mb-2">
+                    <% }) %>
+                <% } else { %>
+                    <img src="/images/default-item.jpg" alt="No image" class="img-fluid mb-2">
+                <% } %>
+                <% if (user && item.user && user._id.toString() === item.user._id.toString()) { %>
+                    <a href="/edit-item/<%= item._id %>" class="btn btn-primary mt-3">Edit Item</a>
+                <% } %>
+            </div>
+        <% } %>
+    </div>
+    <%- include('partials/footer') %>
+    <script src="/js/scripts.min.js"></script>
+    <script>
+        // Sanitization helper function
+        function sanitize(str) {
+            if (!str) return '';
+            // Simple client-side sanitization (server-side is primary)
+            return str.replace(/[<>&"']/g, function(match) {
+                return {
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '&': '&amp;',
+                    '"': '&quot;',
+                    "'": '&#39;'
+                }[match];
+            });
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
